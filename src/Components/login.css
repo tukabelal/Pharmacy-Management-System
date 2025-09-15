@@ -1,0 +1,117 @@
+.login {
+  position: absolute;
+  background-color: #a3c5e8;
+  height: 480px;
+  width: 380px;
+  border-radius: 20px;
+  color: white;
+  padding: 30px;
+  margin-left: 750px;
+  margin-top: 20px;
+}
+.email {
+  background-color: #dde4ec;
+  margin-top: 10px;
+  width: 260px;
+  height: 35px;
+  border-radius: 20px;
+  border: none;
+  padding-left: 37px;
+  outline: none;
+  
+}
+
+.password {
+  background-color: #dde4ec;
+  margin-top: 33px;
+  width: 260px;
+  height: 35px;
+  border-radius: 20px;
+  border: none;
+  padding-left: 37px;
+  outline: none;
+}
+input::placeholder {
+  font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande",
+    "Lucida Sans", Arial, sans-serif;
+  font-weight: 900;
+  color: black;
+  opacity: 1;
+}
+.user {
+  position: absolute;
+  margin-top: 19px;
+  margin-left: -245px;
+}
+.lock {
+  position: absolute;
+  margin-top: 42px;
+  margin-left: -245px;
+}
+.logbut {
+  background-color: white;
+  border-radius: 20px;
+  width: 100px;
+  height : 35px;
+  margin-left: 45px;
+  margin-top: 30px;
+}
+.logbut:hover {
+  border-color: #a3c5e8;
+}
+.checkbox {
+  display: inline-block;
+}
+input[type="checkbox"] {
+  cursor: pointer;
+}
+.remember {
+  font-weight: 600;
+  color: black;
+  margin-right: 45px;
+}
+.forgot {
+  font-weight: 600;
+  color: black;
+}
+.image {
+  position: absolute;
+  margin-left: 40px;
+  margin-top: 20px;
+}
+.shape {
+  position: absolute;
+  margin-left: 610px;
+  margin-top: -120px;
+}
+.shape2 {
+  position: absolute;
+  margin-left: 970px;
+  margin-top: 340px;
+}
+.toggle-password {
+  position: absolute;
+  margin-left: -40px;
+  margin-top: 40px;
+  background: none;
+  border: none;
+  outline: none;
+  transition: none;
+ 
+}
+.toggle-password:hover {
+  border: none;
+}
+.toggle-password:focus {
+  outline: none;
+  border: none;
+}
+.logbutt {
+  background-color: white;
+  border-radius: 20px;
+  width: 100px;
+  height : 35px;
+}
+.logbutt:hover {
+  border-color: #a3c5e8;
+}

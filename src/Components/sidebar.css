@@ -1,0 +1,95 @@
+.sidebar {
+  background-color: white;
+  border-radius: 20px;
+  margin-top: 15px;
+  margin-left: 15px;
+  color: black;
+  width: 230px;
+  height: 610px;
+  position: fixed;
+  padding: 20px;
+}
+.pharmacy {
+  color: #78a1c9;
+}
+.items {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.items:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.inventory {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.inventory:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.companies {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.companies:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+
+.customers {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.customers:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.suppliers {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.suppliers:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.reports {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.reports:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.invoiceIn {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.invoiceIn:hover {
+  background-color: #78a1c9;
+  color: white;
+}
+.invoiceOut {
+  background-color: transparent;
+  border-radius: 10px;
+  width: 150px;
+  height: 40px;
+}
+.invoiceOut:hover {
+  background-color: #78a1c9;
+  color: white;
+}
