@@ -8,6 +8,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiPost } from "../api/client";
 
 function SignUp() {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -19,17 +20,10 @@ function SignUp() {
   const signUpTry = () => {
     const username = document.querySelector(".email").value;
     const password = document.querySelector(".password").value;
-    fetch("/api/ct/signUp.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
+    apiPost("signUp.php", {
+      username: username,
+      password: password,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedIn") {
           navigate("/");
@@ -46,13 +40,13 @@ function SignUp() {
   return (
     <>
       <div className="image">
-        <img src="/result_object1 (2).png" />
+        <img src={`${import.meta.env.BASE_URL}result_object1 (2).png`} />
       </div>
       <div className="shape">
-        <img src="/result_shape1 (1).png" />
+        <img src={`${import.meta.env.BASE_URL}result_shape1 (1).png`} />
       </div>
       <div className="shape2">
-        <img src="/result_shape1 (1).png" />
+        <img src={`${import.meta.env.BASE_URL}result_shape1 (1).png`} />
       </div>
       <div className="login">
         <h1>User Sign Up</h1>

@@ -8,6 +8,7 @@ import {
   faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import { apiPost } from "../api/client";
 
 function Login() {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -23,15 +24,7 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch("/api/ct/auth_log.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, password }),
-    });
-
-    const result = await response.json();
+    const result = await apiPost("auth_log.php", { username, password });
 
     if (result == "loggedIn") {
       navigate("/");
@@ -46,13 +39,13 @@ function Login() {
   return (
     <>
       <div className="image">
-        <img src="/result_object1 (2).png" />
+        <img src={`${import.meta.env.BASE_URL}result_object1 (2).png`} />
       </div>
       <div className="shape">
-        <img src="/result_shape1 (1).png" />
+        <img src={`${import.meta.env.BASE_URL}result_shape1 (1).png`} />
       </div>
       <div className="shape2">
-        <img src="/result_shape1 (1).png" />
+        <img src={`${import.meta.env.BASE_URL}result_shape1 (1).png`} />
       </div>
       <div className="login">
         <h1>User Login</h1>

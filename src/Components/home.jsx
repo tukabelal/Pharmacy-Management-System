@@ -10,6 +10,17 @@ import {
 import { useNavigate } from "react-router-dom";
 import "./home.css";
 import Sidebar from "./Sidebar";
+import { apiPost } from "../api/client";
+import Companies from "./sections/Companies";
+import Customers from "./sections/Customers";
+import Inventory from "./sections/Inventory";
+import Items from "./sections/Items";
+import Suppliers from "./sections/Suppliers";
+import InvoicesIn from "./sections/InvoicesIn";
+import InvoicesOut from "./sections/InvoicesOut";
+import CreateInvoiceOut from "./sections/CreateInvoiceOut";
+import CreateInvoiceIn from "./sections/CreateInvoiceIn";
+import Reports from "./sections/Reports";
 
 function Home() {
   const navigate = useNavigate();
@@ -47,26 +58,14 @@ function Home() {
   const [reportsForMainSearch, setReportsForMainSearch] = useState([]);
 
   const logout = () => {
-    fetch("/api/ct/out.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((response) => response.json())
+    apiPost("out.php")
       .then((result) => {
         if (result == "loggedOut") navigate("/login");
       })
       .catch((error) => console.error("Error:", error));
   };
   const refPharma = () => {
-    fetch("/api/ct/pharmacy.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((response) => response.json())
+    apiPost("pharmacy.php")
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -90,13 +89,7 @@ function Home() {
   };
 
   const refInv = () => {
-    fetch("/api/ct/invoices.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((response) => response.json())
+    apiPost("invoices.php")
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -195,12 +188,7 @@ function Home() {
     };
     console.log("Sending Data:", payload);
 
-    fetch("/api/ct/insertInvoice.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((response) => response.json())
+    apiPost("insertInvoice.php", payload)
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -242,12 +230,7 @@ function Home() {
 
     console.log("Sending Data:", payload);
 
-    fetch("/api/ct/insertInvoice.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((response) => response.json())
+    apiPost("insertInvoice.php", payload)
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -273,24 +256,17 @@ function Home() {
     const companyId = document.querySelector("#itemCompanySelect").value;
     const storeId = document.querySelector("#itemStoreSelect").value;
 
-    fetch("/api/ct/inserter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "insertItem",
-        itemName,
-        itemCode,
-        itemCategory,
-        itemBuyPrice,
-        itemSalePrice,
-        itemMiniQuantity,
-        companyId,
-        storeId,
-      }),
+    apiPost("inserter.php", {
+      action: "insertItem",
+      itemName,
+      itemCode,
+      itemCategory,
+      itemBuyPrice,
+      itemSalePrice,
+      itemMiniQuantity,
+      companyId,
+      storeId,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "True") {
           console.log("done");
@@ -311,21 +287,14 @@ function Home() {
     const storeStoreManager =
       document.querySelector("#storeStoreManager").value;
 
-    fetch("/api/ct/inserter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "insertStore",
-        storeName,
-        storeAddress,
-        storePhone,
-        storeOtherDetails,
-        storeStoreManager,
-      }),
+    apiPost("inserter.php", {
+      action: "insertStore",
+      storeName,
+      storeAddress,
+      storePhone,
+      storeOtherDetails,
+      storeStoreManager,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -351,22 +320,15 @@ function Home() {
       "#companyOtherDetails"
     ).value;
 
-    fetch("/api/ct/inserter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "insertCompany",
-        companyCode,
-        companyName,
-        companyAddress,
-        companyPhone,
-        companyDateCreated,
-        companyOtherDetails,
-      }),
+    apiPost("inserter.php", {
+      action: "insertCompany",
+      companyCode,
+      companyName,
+      companyAddress,
+      companyPhone,
+      companyDateCreated,
+      companyOtherDetails,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -393,23 +355,16 @@ function Home() {
       "#customerOtherDetails"
     ).value;
 
-    fetch("/api/ct/inserter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "insertCustomer",
-        customerName,
-        customerGender,
-        customerPhone,
-        customerAddress,
-        customerStartDate,
-        customerBirthDate,
-        customerOtherDetails,
-      }),
+    apiPost("inserter.php", {
+      action: "insertCustomer",
+      customerName,
+      customerGender,
+      customerPhone,
+      customerAddress,
+      customerStartDate,
+      customerBirthDate,
+      customerOtherDetails,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -439,23 +394,16 @@ function Home() {
     ).value;
     const supplierAddress = document.querySelector("#supplierAddress").value;
 
-    fetch("/api/ct/inserter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "insertSupplier",
-        supplierName,
-        supplierPhone,
-        supplierOwnerName,
-        supplierOwnerPhone,
-        supplierManagerName,
-        supplierManagerPhone,
-        supplierAddress,
-      }),
+    apiPost("inserter.php", {
+      action: "insertSupplier",
+      supplierName,
+      supplierPhone,
+      supplierOwnerName,
+      supplierOwnerPhone,
+      supplierManagerName,
+      supplierManagerPhone,
+      supplierAddress,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -471,17 +419,10 @@ function Home() {
 
   const getInvoiceIn = (id) => {
     const invoiceInId = id;
-    fetch("/api/ct/invoiceDataGetter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "in",
-        invoiceInId: invoiceInId,
-      }),
+    apiPost("invoiceDataGetter.php", {
+      action: "in",
+      invoiceInId: invoiceInId,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -497,17 +438,10 @@ function Home() {
 
   const getInvoiceOut = (id) => {
     const invoiceOutId = id;
-    fetch("/api/ct/invoiceDataGetter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "out",
-        invoiceOutId: invoiceOutId,
-      }),
+    apiPost("invoiceDataGetter.php", {
+      action: "out",
+      invoiceOutId: invoiceOutId,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -522,16 +456,9 @@ function Home() {
   };
 
   const getReportData = (id) => {
-    fetch("/api/ct/reportDataGetter.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        id: id,
-      }),
+    apiPost("reportDataGetter.php", {
+      id: id,
     })
-      .then((response) => response.json())
       .then((result) => {
         if (result == "loggedOut") {
           navigate("/login");
@@ -603,17 +530,10 @@ function Home() {
     }
 
     checkedBoxes.forEach((el) =>
-      fetch("/api/ct/deleter.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          target: target,
-          id: el.id,
-        }),
+      apiPost("deleter.php", {
+        target: target,
+        id: el.id,
       })
-        .then((response) => response.json())
         .then((result) => {
           if (result == "loggedOut") {
             navigate("/login");
@@ -797,1259 +717,132 @@ function Home() {
         )}
 
         {activeSection === "companies" && (
-          <div className="company-page">
-            <h2>Companies</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Code</p>
-                <p>Name</p>
-                <p>Address</p>
-                <p>Phone</p>
-                <p>Date Created</p>
-                <p>Other Details</p>
-              </div>
-              {companiesForMainSearch.length > 0 ? (
-                companiesForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idCompanyCheck"
-                    />
-                    <p>{item.id}</p>
-                    <p>{item.code}</p>
-                    <p>{item.name}</p>
-                    <p>{item.address}</p>
-                    <p>{item.phone}</p>
-                    <p>{item.dateCreated}</p>
-                    <p>{item.otherDetails}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No company data available.</p>
-              )}
-            </div>
-            <div>
-              <button className="add2" onClick={togglePopup}>
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("company")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-            {showPopup && (
-              <div className="popup">
-                <div className="popup-content">
-                  <h2>Add Company</h2>
-                  <input
-                    type="input"
-                    placeholder="add company code"
-                    id="companyCode"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add company name"
-                    id="companyName"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add company address"
-                    id="companyAddress"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add company phone"
-                    id="companyPhone"
-                  />
-                  <br />
-
-                  <input
-                    type="date"
-                    placeholder="add company date"
-                    id="companyDateCreated"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add company other details"
-                    id="companyOtherDetails"
-                  />
-                  <button className="x" onClick={togglePopup}>
-                    X
-                  </button>
-                  <button className="add3" onClick={insertCompany}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Companies
+            companiesForMainSearch={companiesForMainSearch}
+            showPopup={showPopup}
+            togglePopup={togglePopup}
+            insertCompany={insertCompany}
+            deleter={deleter}
+          />
         )}
 
         {activeSection === "customers" && (
-          <div className="company-page">
-            <h2>Customers</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Name</p>
-                <p>Gender</p>
-                <p>Phone</p>
-                <p>Address</p>
-                <p>Start Date</p>
-                <p>Birth Date</p>
-                <p>Other Details</p>
-              </div>
-              {customerForMainSearch.length > 0 ? (
-                customerForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idCustomerCheck"
-                    />
-                    <p>{item.id}</p>
-                    <p>{item.name}</p>
-                    <p>{item.gender}</p>
-                    <p>{item.phone}</p>
-                    <p>{item.address}</p>
-                    <p>{item.startDate}</p>
-                    <p>{item.birthDate}</p>
-                    <p>{item.otherDetails}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No customer data available.</p>
-              )}
-            </div>
-            <div>
-              <button className="add2" onClick={togglePopup}>
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("customer")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-            {showPopup && (
-              <div className="popup">
-                <div className="popup-content">
-                  <h2>Add Customer</h2>
-                  <input
-                    type="input"
-                    placeholder="add customer name"
-                    id="customerName"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add customer gender"
-                    id="customerGender"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add customer phone"
-                    id="customerPhone"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add customer address"
-                    id="customerAddress"
-                  />
-                  <br />
-                  <input
-                    type="date"
-                    placeholder="add customer start date"
-                    id="customerStartDate"
-                  />
-                  <br />
-                  <input
-                    type="date"
-                    placeholder="add customer birth date"
-                    id="customerBirthDate"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add customer other details"
-                    id="customerOtherDetails"
-                  />
-                  <button className="x" onClick={togglePopup}>
-                    X
-                  </button>
-                  <button className="add3" onClick={insertCustomer}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Customers
+            customerForMainSearch={customerForMainSearch}
+            showPopup={showPopup}
+            togglePopup={togglePopup}
+            insertCustomer={insertCustomer}
+            deleter={deleter}
+          />
         )}
 
         {activeSection === "inventory" && (
-          <div className="company-page">
-            <h2>Inventory</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Name</p>
-                <p>Address</p>
-                <p>Phone</p>
-                <p>Other Details</p>
-                <p>Inventory Manager</p>
-              </div>
-              {storeForMainSearch.length > 0 ? (
-                storeForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idStoreCheck"
-                    />
-                    <p>{item.id}</p>
-                    <p>{item.name}</p>
-                    <p>{item.address}</p>
-                    <p>{item.phone}</p>
-                    <p>{item.otherDetails}</p>
-                    <p>{item.storeManager}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No inventory data available.</p>
-              )}
-            </div>
-            <div>
-              <button className="add2" onClick={togglePopup}>
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("store")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-            {showPopup && (
-              <div className="popupInv">
-                <div className="popup-content">
-                  <h2>Add Inventory</h2>
-                  <input
-                    type="input"
-                    placeholder="add inventory name"
-                    id="storeName"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add inventory address"
-                    id="storeAddress"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add inventory phone"
-                    id="storePhone"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add inventory other details"
-                    id="storeOtherDetails"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add inventory manager"
-                    id="storeStoreManager"
-                  />
-                  <button className="xInv" onClick={togglePopup}>
-                    X
-                  </button>
-                  <button className="add3" onClick={insertStore}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Inventory
+            storeForMainSearch={storeForMainSearch}
+            showPopup={showPopup}
+            togglePopup={togglePopup}
+            insertStore={insertStore}
+            deleter={deleter}
+          />
         )}
 
         {activeSection === "items" && (
-          <div className="company-page">
-            <h2>Items</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Name</p>
-                <p>Code</p>
-                <p>Category</p>
-                <p>Company Name</p>
-                <p>Store Name</p>
-                <p>Buy Price</p>
-                <p>Sell Price</p>
-                <p>Minimum quantity</p>
-              </div>
-              {itemForMainSearch.length > 0 ? (
-                itemForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idItemCheck"
-                    />
-                    <p>{item.id}</p>
-                    <p>{item.name}</p>
-                    <p>{item.code}</p>
-                    <p>{item.category}</p>
-                    <p>{item.company_name}</p>
-                    <p>{item.store_name}</p>
-                    <p>{item.buyPrice}</p>
-                    <p>{item.salePrice}</p>
-                    <p>{item.minimumQuantity}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No item data available.</p>
-              )}
-            </div>
-            <div>
-              <button className="add2" onClick={togglePopup}>
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("item")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-            {showPopup && (
-              <div className="popup">
-                <div className="popup-content">
-                  <h2>Add Item</h2>
-                  <input
-                    type="input"
-                    id="itemName"
-                    placeholder="add item name"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    id="itemCode"
-                    placeholder="add item code"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    id="itemCategory"
-                    placeholder="add item category"
-                  />
-                  <br />
-                  <input
-                    type="number"
-                    id="itemBuyPrice"
-                    placeholder="add item buy price"
-                  />
-                  <br />
-                  <input
-                    type="number"
-                    id="itemSellPrice"
-                    placeholder="add item sell price"
-                  />
-                  <br />
-                  <input
-                    type="number"
-                    id="itemMinQuantity"
-                    placeholder="add item minimum quantity"
-                  />
-                  <br />
-                  <select
-                    className="company-select"
-                    id="itemCompanySelect"
-                    name="company-select"
-                  >
-                    <option hidden>Select Company</option>
-                    {companies.length > 0 ? (
-                      companies.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="no-company">No company available</option>
-                    )}
-                  </select>
-                  <br />
-                  <select
-                    className="store-select"
-                    id="itemStoreSelect"
-                    name="store-select"
-                  >
-                    <option hidden>Select Inventory</option>
-                    {store.length > 0 ? (
-                      store.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="no-store">No store available</option>
-                    )}
-                  </select>
-                  <br />
-                  <button className="xIte" onClick={togglePopup}>
-                    X
-                  </button>
-                  <button className="add3" onClick={insertItem}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Items
+            itemForMainSearch={itemForMainSearch}
+            companies={companies}
+            store={store}
+            showPopup={showPopup}
+            togglePopup={togglePopup}
+            insertItem={insertItem}
+            deleter={deleter}
+          />
         )}
 
         {activeSection === "suppliers" && (
-          <div className="company-page">
-            <h2>Suppliers</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Name</p>
-                <p>Phone</p>
-                <p>Owner Name</p>
-                <p>Owner Phone</p>
-                <p>Manager Name</p>
-                <p>Manager Phone</p>
-                <p>Address</p>
-              </div>
-              {supplierForMainSearch.length > 0 ? (
-                supplierForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idSupplierCheck"
-                    />
-                    <p>{item.id}</p>
-                    <p>{item.name}</p>
-                    <p>{item.phone}</p>
-                    <p>{item.ownerName}</p>
-                    <p>{item.ownerPhone}</p>
-                    <p>{item.managerName}</p>
-                    <p>{item.managerPhone}</p>
-                    <p>{item.address}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No supplier data available.</p>
-              )}
-            </div>
-            <div>
-              <button className="add2" onClick={togglePopup}>
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("supplier")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-            {showPopup && (
-              <div className="popup">
-                <div className="popup-content">
-                  <h2>Add Supplier</h2>
-                  <input
-                    type="input"
-                    placeholder="add supplier name"
-                    id="supplierName"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add supplier phone"
-                    id="supplierPhone"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add owner name"
-                    id="supplierOwnerName"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add owner phone"
-                    id="supplierOwnerPhone"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add manager name"
-                    id="supplierManagerName"
-                  />
-                  <br />
-
-                  <input
-                    type="input"
-                    placeholder="add manager phone"
-                    id="supplierManagerPhone"
-                  />
-                  <br />
-                  <input
-                    type="input"
-                    placeholder="add address"
-                    id="supplierAddress"
-                  />
-
-                  <button className="xSup" onClick={togglePopup}>
-                    X
-                  </button>
-                  <button className="add3" onClick={insertSupplier}>
-                    Add
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Suppliers
+            supplierForMainSearch={supplierForMainSearch}
+            showPopup={showPopup}
+            togglePopup={togglePopup}
+            insertSupplier={insertSupplier}
+            deleter={deleter}
+          />
         )}
 
         {activeSection === "InvoiceIn" && (
-          <div className="company-page">
-            <h2>Invoices In</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Employee Name</p>
-                <p>Supplier Name</p>
-                <p>Date</p>
-                <p>total</p>
-              </div>
-              {invoicesInForMainSearch.length > 0 ? (
-                invoicesInForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idInvoiceInCheck"
-                    />
-                    <p
-                      onClick={() => {
-                        togglePopup2();
-                        getInvoiceIn(item.id);
-                      }}
-                      className="button-table"
-                    >
-                      {item.id}
-                    </p>
-                    <p>{item.emp_name}</p>
-                    <p>{item.supp_name}</p>
-                    <p>{item.dateCreated}</p>
-                    <p>{item.total}</p>
-                    {showPopup2 && (
-                      <div className="company-page">
-                        <div className="companyy-table">
-                          <div className="table-item header">
-                            <p>Item ID </p>
-                            <p>Item Name</p>
-                            <p>Item Count</p>
-                            <p>Item Buy Price</p>
-                            <p>Item Total</p>
-                            <button className="xInvIn" onClick={togglePopup2}>
-                              X
-                            </button>
-                            <br />
-                          </div>
-                          {invoicesDataIn.length > 0 ? (
-                            invoicesDataIn.map((item) => (
-                              <div key={item.id} className="table-item">
-                                <p>{item.itemId}</p>
-                                <p>{item.item_name}</p>
-                                <p>{item.itemCount}</p>
-                                <p>{item.buyPrice}</p>
-                                <p>{item.total_price}</p>
-                                <p></p>
-                              </div>
-                            ))
-                          ) : (
-                            <p>No item data available.</p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <p>No supplier data available.</p>
-              )}
-            </div>
-            <div>
-              <button
-                className="add2"
-                onClick={() => setActiveSection("createInvoiceIn")}
-              >
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("invoiceIn")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-          </div>
+          <InvoicesIn
+            invoicesInForMainSearch={invoicesInForMainSearch}
+            showPopup2={showPopup2}
+            togglePopup2={togglePopup2}
+            getInvoiceIn={getInvoiceIn}
+            invoicesDataIn={invoicesDataIn}
+            deleter={deleter}
+            setActiveSection={setActiveSection}
+          />
         )}
 
         {activeSection === "InvoiceOut" && (
-          <div className="company-page">
-            <h2>Invoices Out</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p></p>
-                <p>ID</p>
-                <p>Customer Name</p>
-                <p>Employee Name</p>
-                <p>Date</p>
-                <p>Price</p>
-                <p>Discount</p>
-                <p>Total</p>
-              </div>
-              {InvoicesOutForMainSearch.length > 0 ? (
-                InvoicesOutForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <input
-                      type="checkbox"
-                      id={item.id}
-                      className="idInvoiceOutCheck"
-                    />
-                    <p
-                      onClick={() => {
-                        togglePopup2();
-                        getInvoiceOut(item.id);
-                      }}
-                      className="button-table"
-                    >
-                      {item.id}
-                    </p>
-                    <p>{item.customer_name}</p>
-                    <p>{item.emp_name}</p>
-                    <p>{item.dateCreated}</p>
-                    <p>{item.price}</p>
-                    <p>{item.discount}</p>
-                    <p>{item.total}</p>
-                    {showPopup2 && (
-                      <div className="company-page">
-                        <div className="companyy-table">
-                          <div className="table-item header">
-                            <p>Item ID </p>
-                            <p>Item Name</p>
-                            <p>Item Count</p>
-                            <p>Item Buy Price</p>
-                            <p>Item Total</p>
-                            <button className="xInvOut" onClick={togglePopup2}>
-                              X
-                            </button>
-                            <br />
-                          </div>
-                          {invoicesDataOut.length > 0 ? (
-                            invoicesDataOut.map((item) => (
-                              <div key={item.id} className="table-item">
-                                <p>{item.itemId}</p>
-                                <p>{item.item_name}</p>
-                                <p>{item.itemCount}</p>
-                                <p>{item.salePrice}</p>
-                                <p>{item.total_price}</p>
-                                <p></p>
-                              </div>
-                            ))
-                          ) : (
-                            <p>No item data available.</p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <p>No supplier data available.</p>
-              )}
-            </div>
-            <div>
-              <button
-                className="add2"
-                onClick={() => setActiveSection("createInvoiceOut")}
-              >
-                <FontAwesomeIcon
-                  icon={faPlus}
-                  style={{ color: "#ffffff" }}
-                  size="2xl"
-                />
-              </button>
-              <br />
-              <button className="delete" onClick={() => deleter("invoiceOut")}>
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  style={{ color: "#ffffff" }}
-                  size="xl"
-                />
-              </button>
-            </div>
-          </div>
+          <InvoicesOut
+            InvoicesOutForMainSearch={InvoicesOutForMainSearch}
+            showPopup2={showPopup2}
+            togglePopup2={togglePopup2}
+            getInvoiceOut={getInvoiceOut}
+            invoicesDataOut={invoicesDataOut}
+            deleter={deleter}
+            setActiveSection={setActiveSection}
+          />
         )}
 
         {activeSection === "createInvoiceOut" && (
-          <div className="invoice-container-new">
-            <h2>Create Invoice Out</h2>
-            <h3 id="newInvOutId">{newInvOutId}</h3>
-
-            <div className="invoice-wrapper-new">
-              <section className="customer-section-new">
-                <h4>Customer Selection</h4>
-                <div className="data-table-new">
-                  <div className="data-header-new">
-                    <p>ID</p>
-                    <p>Customer</p>
-                  </div>
-                  {customerForSearch.length > 0 ? (
-                    customerForSearch.map((item) => (
-                      <div key={item.id} className="data-row-new">
-                        <p
-                          onClick={() => selectCustomer(item.id, item.name)}
-                          className="clickable-text-new"
-                        >
-                          {item.id}
-                        </p>
-                        <p>{item.name}</p>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No customer data available.</p>
-                  )}
-                </div>
-                <div className="customer-inputs-new">
-                  <input
-                    className="searchCustomer-new"
-                    id="searchCustomer"
-                    placeholder="Search Customer By Name"
-                    onChange={handleCustomerSelect}
-                  />
-                  <label className="label-new">Customer ID</label>
-                  <input
-                    type="text"
-                    id="selectedCustomerId"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-                  <label className="label-new">Customer Name</label>
-                  <input
-                    type="text"
-                    id="selectedCustomerName"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-                </div>
-              </section>
-
-              <section className="item-section-new">
-                <h4>Item Selection</h4>
-
-                <div className="data-table-new">
-                  <div className="data-header-new">
-                    <p>ID</p>
-                    <p>Item</p>
-                  </div>
-                  {itemForSearch.length > 0 ? (
-                    itemForSearch.map((item) => (
-                      <div key={item.id} className="data-row-new">
-                        <p
-                          onClick={() => selectItem(item.id, item.name)}
-                          className="clickable-text-new"
-                        >
-                          {item.id}
-                        </p>
-                        <p>{item.name}</p>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No item data available.</p>
-                  )}
-                </div>
-                <div className="item-inputs-new">
-                  <input
-                    className="searchItem-new"
-                    id="searchItem"
-                    placeholder="Search Item By Name"
-                    onChange={handleItemSelect}
-                  />
-                  <label className="label-new">Item ID</label>
-                  <input
-                    type="text"
-                    id="selectedItemId"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-
-                  <label className="label-new">Item Name</label>
-                  <input
-                    type="text"
-                    id="selectedItemName"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-
-                  <label className="label-new">Item Price</label>
-                  <input
-                    type="text"
-                    id="selectedItemPrice"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-                </div>
-                <label className="label-new">Item Count</label>
-                <input
-                  type="number"
-                  id="selectedItemCount"
-                  className="input-box-new"
-                  onChange={setItemPriceForInvOut}
-                  min="1"
-                />
-
-                <label className="label-new">Total</label>
-                <input
-                  type="text"
-                  id="selectedItemTotal"
-                  className="input-box-new readonly-field-new"
-                  readOnly
-                />
-                <button className="action-btn-new" onClick={addToInv}>
-                  Add Item
-                </button>
-              </section>
-            </div>
-
-            <section className="invoice-section-new">
-              <h4>Invoice Summary</h4>
-
-              <div className="invoice-table-new">
-                <div className="invoice-header-new">
-                  <p>ID</p>
-                  <p>Item</p>
-                  <p>Price</p>
-                  <p>Count</p>
-                  <p>Total</p>
-                </div>
-
-                {itemForCreateInvOut.length > 0 ? (
-                  itemForCreateInvOut.map((item) => (
-                    <div key={item.id} className="invoice-row-new">
-                      <p
-                        className="clickable-text-new"
-                        onClick={() => delItemFromIn(item.id)}
-                      >
-                        {item.id}
-                      </p>
-                      <p>{item.name}</p>
-                      <p>{item.price}</p>
-                      <p>{item.count}</p>
-                      <p>{item.total}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p>No item data available.</p>
-                )}
-              </div>
-            </section>
-
-            <div className="invoice-details-new"></div>
-
-            <p className="total-display-new">Total Amount: {totalAmount}</p>
-            <button className="action-btn-new" onClick={createInvOut}>
-              Create Invoice
-            </button>
-          </div>
+          <CreateInvoiceOut
+            newInvOutId={newInvOutId}
+            customerForSearch={customerForSearch}
+            selectCustomer={selectCustomer}
+            handleCustomerSelect={handleCustomerSelect}
+            itemForSearch={itemForSearch}
+            selectItem={selectItem}
+            handleItemSelect={handleItemSelect}
+            setItemPriceForInvOut={setItemPriceForInvOut}
+            addToInv={addToInv}
+            itemForCreateInvOut={itemForCreateInvOut}
+            delItemFromIn={delItemFromIn}
+            totalAmount={totalAmount}
+            createInvOut={createInvOut}
+          />
         )}
 
         {activeSection === "createInvoiceIn" && (
-          <div className="invoice-container-new">
-            <h2>Create Invoice In</h2>
-            <h3 id="newInvInId">{newInvInId}</h3>
-
-            <div className="invoice-wrapper-new">
-              <section className="customer-section-new">
-                <h4>Supplier Selection</h4>
-
-                <div className="data-table-new">
-                  <div className="data-header-new">
-                    <p>ID</p>
-                    <p>Supplier</p>
-                  </div>
-                  {supplierForSearch.length > 0 ? (
-                    supplierForSearch.map((item) => (
-                      <div key={item.id} className="data-row-new">
-                        <p
-                          onClick={() => selectSupplier(item.id, item.name)}
-                          className="clickable-text-new"
-                        >
-                          {item.id}
-                        </p>
-                        <p>{item.name}</p>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No supplier data available.</p>
-                  )}
-                </div>
-
-                <div className="customer-inputs-new">
-                  <input
-                    className="searchCustomer-new"
-                    id="searchSupplier"
-                    placeholder="Search Supplier By Name"
-                    onChange={handleSupplierSelect}
-                  />
-
-                  <label className="label-new">Supplier ID</label>
-                  <input
-                    type="text"
-                    id="selectedSupplierId"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-
-                  <label className="label-new">Supplier Name</label>
-                  <input
-                    type="text"
-                    id="selectedSupplierName"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-                </div>
-              </section>
-
-              <section className="item-section-new">
-                <h4>Item Selection</h4>
-
-                <div className="data-table-new">
-                  <div className="data-header-new">
-                    <p>ID</p>
-                    <p>Item</p>
-                  </div>
-                  {itemForSearch.length > 0 ? (
-                    itemForSearch.map((item) => (
-                      <div key={item.id} className="data-row-new">
-                        <p
-                          onClick={() => selectItemInvIn(item.id, item.name)}
-                          className="clickable-text-new"
-                        >
-                          {item.id}
-                        </p>
-                        <p>{item.name}</p>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No item data available.</p>
-                  )}
-                </div>
-
-                <div className="item-inputs-new">
-                  <input
-                    className="searchItem-new"
-                    id="searchItem"
-                    placeholder="Search Item By Name"
-                    onChange={handleItemSelect}
-                  />
-
-                  <label className="label-new">Item ID</label>
-                  <input
-                    type="text"
-                    id="selectedItemIdInv"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-
-                  <label className="label-new">Item Name</label>
-                  <input
-                    type="text"
-                    id="selectedItemName"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-
-                  <label className="label-new">Item Price</label>
-                  <input
-                    type="text"
-                    id="selectedItemPrice"
-                    className="input-box-new readonly-field-new"
-                    readOnly
-                  />
-                </div>
-
-                <label className="label-new">Item Count</label>
-                <input
-                  type="number"
-                  id="selectedItemCount"
-                  className="input-box-new"
-                  onChange={setItemPriceForInvIn}
-                  min="1"
-                />
-
-                <label className="label-new">Total</label>
-                <input
-                  type="text"
-                  id="selectedItemTotal"
-                  className="input-box-new readonly-field-new"
-                  readOnly
-                />
-
-                <button className="action-btn-new" onClick={addToInvIn}>
-                  Add Item
-                </button>
-              </section>
-            </div>
-
-            <section className="invoice-section-new">
-              <h4>Invoice Summary</h4>
-
-              <div className="invoice-table-new">
-                <div className="invoice-header-new">
-                  <p>ID</p>
-                  <p>Item</p>
-                  <p>Price</p>
-                  <p>Count</p>
-                  <p>Total</p>
-                </div>
-
-                {itemForCreateInvIn.length > 0 ? (
-                  itemForCreateInvIn.map((item) => (
-                    <div key={item.id} className="invoice-row-new">
-                      <p
-                        className="clickable-text-new"
-                        onClick={() => delItemFromInIn(item.id)}
-                      >
-                        {item.id}
-                      </p>
-                      <p>{item.name}</p>
-                      <p>{item.price}</p>
-                      <p>{item.count}</p>
-                      <p>{item.total}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p>No item data available.</p>
-                )}
-              </div>
-            </section>
-
-            <div className="invoice-details-new"></div>
-
-            <p className="total-display-new">Total Amount: {totalAmount}</p>
-            <button className="action-btn-new" onClick={createInvIn}>
-              Create Invoice
-            </button>
-          </div>
+          <CreateInvoiceIn
+            newInvInId={newInvInId}
+            supplierForSearch={supplierForSearch}
+            selectSupplier={selectSupplier}
+            handleSupplierSelect={handleSupplierSelect}
+            itemForSearch={itemForSearch}
+            selectItemInvIn={selectItemInvIn}
+            handleItemSelect={handleItemSelect}
+            setItemPriceForInvIn={setItemPriceForInvIn}
+            addToInvIn={addToInvIn}
+            itemForCreateInvIn={itemForCreateInvIn}
+            delItemFromInIn={delItemFromInIn}
+            totalAmount={totalAmount}
+            createInvIn={createInvIn}
+          />
         )}
 
         {activeSection === "Reports" && (
-          <div className="company-page">
-            <h2>Reports</h2>
-            <div className="company-table">
-              <div className="table-item header">
-                <p>ID</p>
-                <p>Total</p>
-                <p>Date</p>
-              </div>
-              {reportsForMainSearch.length > 0 ? (
-                reportsForMainSearch.map((item) => (
-                  <div key={item.id} className="table-item">
-                    <p
-                      onClick={() => {
-                        togglePopup2();
-                        getReportData(item.id);
-                      }}
-                      className="button-table"
-                    >
-                      {item.id}
-                    </p>
-                    <p>{item.total}</p>
-                    <p>{item.date_created}</p>
-                  </div>
-                ))
-              ) : (
-                <p>No supplier data available.</p>
-              )}
-              {showPopup2 && (
-                <div className="company-page">
-                  <div className="companyy-table">
-                    <div className="table-item header">
-                      <p>Id</p>
-                      <p>Type</p>
-                      <p>Employee</p>
-                      <p>Supplier/Customer</p>
-                      <p>Date</p>
-                      <p>Total</p>
-                      <button className="xInvOut" onClick={togglePopup2}>
-                        X
-                      </button>
-                      <br />
-                    </div>
-                    {reportData.length > 0 ? (
-                      reportData.map((item) => (
-                        <div
-                          key={`${item.type}-${item.invId}`}
-                          className="table-item"
-                        >
-                          <p
-                            onClick={() => {
-                              togglePopup3(item.invId, item.type);
-                            }}
-                            className="button-table"
-                          >
-                            {item.invId}
-                          </p>
-                          <p>{item.type}</p>
-                          <p>{item.emp_name_inv}</p>
-                          <p>{item.supp_name_or_customer}</p>
-                          <p>{item.date_created}</p>
-                          <p>{item.total_inv}</p>
-                          <p></p>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No data available.</p>
-                    )}
-                  </div>
-                </div>
-              )}
-              {showPopup3 && (
-                <div className="company-page">
-                  <div className="companyy-table">
-                    <div className="table-item header">
-                      <p>Item ID </p>
-                      <p>Item Name</p>
-                      <p>Item Count</p>
-                      <p>Item Buy Price</p>
-                      <p>Item Total</p>
-                      <button
-                        className="xInvIn"
-                        onClick={() => setShowPopup3(false)}
-                      >
-                        X
-                      </button>
-                      <br />
-                    </div>
-                    {invoicesDataIn.length > 0 ? (
-                      invoicesDataIn.map((item) => (
-                        <div key={item.id} className="table-item">
-                          <p>{item.itemId}</p>
-                          <p>{item.item_name}</p>
-                          <p>{item.itemCount}</p>
-                          <p>{item.buyPrice}</p>
-                          <p>{item.total_price}</p>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No item data available.</p>
-                    )}
-                  </div>
-                </div>
-              )}
-              {showPopup4 && (
-                <div className="company-page">
-                  <div className="companyy-table">
-                    <div className="table-item header">
-                      <p>Item ID </p>
-                      <p>Item Name</p>
-                      <p>Item Count</p>
-                      <p>Item Sale Price</p>
-                      <p>Item Total</p>
-                      <button
-                        className="xInvIn"
-                        onClick={() => setShowPopup4(false)}
-                      >
-                        X
-                      </button>
-                      <br />
-                    </div>
-                    {invoicesDataOut.length > 0 ? (
-                      invoicesDataOut.map((item) => (
-                        <div key={item.id} className="table-item">
-                          <p>{item.itemId}</p>
-                          <p>{item.item_name}</p>
-                          <p>{item.itemCount}</p>
-                          <p>{item.salePrice}</p>
-                          <p>{item.total_price}</p>
-                          <p></p>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No item data available.</p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <Reports
+            reportsForMainSearch={reportsForMainSearch}
+            showPopup2={showPopup2}
+            togglePopup2={togglePopup2}
+            getReportData={getReportData}
+            reportData={reportData}
+            togglePopup3={togglePopup3}
+            showPopup3={showPopup3}
+            setShowPopup3={setShowPopup3}
+            invoicesDataIn={invoicesDataIn}
+            showPopup4={showPopup4}
+            setShowPopup4={setShowPopup4}
+            invoicesDataOut={invoicesDataOut}
+          />
         )}
       </div>
     </div>
