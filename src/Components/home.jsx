@@ -4,8 +4,6 @@ import {
   faSearch,
   faCalendarDays,
   faUser,
-  faPlus,
-  faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import "./home.css";
