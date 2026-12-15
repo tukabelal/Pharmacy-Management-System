@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import DataTable from "../DataTable";
+import { useInvoicesQuery, usePharmacyQuery } from "../../hooks/usePharmacy";
+import { useCreateInvoice } from "../../hooks/usePharmacyMutations";
+import { filterBy } from "../../lib/filter";
 
 const money = (value) =>
   Number(value || 0).toLocaleString("en-US", {
@@ -17,29 +20,69 @@ const summaryColumns = [
   { key: "total", label: "Line total (EGP)", align: "right", className: "strong" },
 ];
 
-function CreateInvoiceIn({
-  newInvInId,
-  supplierForSearch,
-  selectSupplier,
-  handleSupplierSelect,
-  itemForSearch,
-  selectItemInvIn,
-  handleItemSelect,
-  setItemPriceForInvIn,
-  addToInvIn,
-  itemForCreateInvIn,
-  delItemFromInIn,
-  totalAmount,
-  createInvIn,
-}) {
+function CreateInvoiceIn() {
+  const pharmacy = usePharmacyQuery();
+  const invoices = useInvoicesQuery();
+  const create = useCreateInvoice();
+
+  const suppliers = pharmacy.data?.suppliers ?? [];
+  const items = pharmacy.data?.items ?? [];
+  const nextInvoiceId = invoices.data?.nextInvoiceInId ?? 1;
+
+  const [supplierSearch, setSupplierSearch] = useState("");
+  const [itemSearch, setItemSearch] = useState("");
   const [pickedSupplier, setPickedSupplier] = useState(null);
   const [pickedItem, setPickedItem] = useState(null);
+  const [quantity, setQuantity] = useState("1");
+  const [lines, setLines] = useState([]);
 
-  const rows = itemForCreateInvIn.map((line) => ({
-    ...line,
-    remove: () => delItemFromInIn(line.id),
-  }));
+  const supplierMatches = filterBy(suppliers, supplierSearch, ["name"]);
+  const itemMatches = filterBy(items, itemSearch, ["name"]);
 
+  // A purchase is priced at what the pharmacy pays, so the buy price is used here.
+  const lineTotal = pickedItem
+    ? (Number(quantity) || 0) * Number(pickedItem.buyPrice || 0)
+    : 0;
+  const totalAmount = lines.reduce((sum, line) => sum + Number(line.total || 0), 0);
+
+  const pickItem = (row) => {
+    setPickedItem(row);
+    setQuantity("1");
+  };
+
+  const addLine = () => {
+    if (!pickedItem) return;
+    if (lines.some((line) => String(line.id) === String(pickedItem.id))) return;
+
+    setLines((current) => [
+      ...current,
+      {
+        id: pickedItem.id,
+        name: pickedItem.name,
+        price: pickedItem.buyPrice,
+        count: quantity || "1",
+        total: lineTotal,
+      },
+    ]);
+  };
+
+  const removeLine = (id) =>
+    setLines((current) => current.filter((line) => String(line.id) !== String(id)));
+
+  const save = () => {
+    create.mutate(
+      {
+        action: "in",
+        newInvInId: nextInvoiceId,
+        selectedSupplierId: pickedSupplier ? pickedSupplier.id : null,
+        total: totalAmount,
+        itemForCreateInvIn: lines,
+      },
+      { onSuccess: () => setLines([]) }
+    );
+  };
+
+  const rows = lines.map((line) => ({ ...line, remove: () => removeLine(line.id) }));
   const columns = summaryColumns.map((column) =>
     column.key === "id"
       ? {
@@ -59,14 +102,16 @@ function CreateInvoiceIn({
       : column
   );
 
+  const canSave = Boolean(pickedSupplier) && lines.length > 0 && !create.isPending;
+
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1 className="page-title">Create Invoice In</h1>
           <p className="page-sub">
-            Invoice <strong>#{newInvInId}</strong> · pick the supplier, add the
-            items, then save.
+            Invoice <strong>#{nextInvoiceId}</strong> · pick the supplier, add
+            the items, then save.
           </p>
         </div>
       </div>
@@ -86,24 +131,24 @@ function CreateInvoiceIn({
                 className="input"
                 id="searchSupplier"
                 placeholder="Search supplier by name"
-                onChange={handleSupplierSelect}
+                value={supplierSearch}
+                onChange={(event) => setSupplierSearch(event.target.value)}
               />
             </div>
             <div className="pick-list">
-              {supplierForSearch.length > 0 ? (
-                supplierForSearch.map((row) => (
+              {pharmacy.isPending ? (
+                <p className="pick-empty">Loading suppliers…</p>
+              ) : supplierMatches.length > 0 ? (
+                supplierMatches.map((row) => (
                   <button
                     key={row.id}
                     type="button"
                     className={
-                      String(pickedSupplier) === String(row.id)
+                      String(pickedSupplier?.id) === String(row.id)
                         ? "pick-row is-selected"
                         : "pick-row"
                     }
-                    onClick={() => {
-                      setPickedSupplier(row.id);
-                      selectSupplier(row.id, row.name);
-                    }}
+                    onClick={() => setPickedSupplier(row)}
                   >
                     <span className="pick-id">{row.id}</span>
                     <span className="pick-name">{row.name}</span>
@@ -122,6 +167,7 @@ function CreateInvoiceIn({
                   id="selectedSupplierId"
                   readOnly
                   placeholder="—"
+                  value={pickedSupplier?.id ?? ""}
                 />
               </div>
               <div className="field">
@@ -131,6 +177,7 @@ function CreateInvoiceIn({
                   id="selectedSupplierName"
                   readOnly
                   placeholder="—"
+                  value={pickedSupplier?.name ?? ""}
                 />
               </div>
             </div>
@@ -151,24 +198,24 @@ function CreateInvoiceIn({
                 className="input"
                 id="searchItem"
                 placeholder="Search item by name"
-                onChange={handleItemSelect}
+                value={itemSearch}
+                onChange={(event) => setItemSearch(event.target.value)}
               />
             </div>
             <div className="pick-list">
-              {itemForSearch.length > 0 ? (
-                itemForSearch.map((row) => (
+              {pharmacy.isPending ? (
+                <p className="pick-empty">Loading items…</p>
+              ) : itemMatches.length > 0 ? (
+                itemMatches.map((row) => (
                   <button
                     key={row.id}
                     type="button"
                     className={
-                      String(pickedItem) === String(row.id)
+                      String(pickedItem?.id) === String(row.id)
                         ? "pick-row is-selected"
                         : "pick-row"
                     }
-                    onClick={() => {
-                      setPickedItem(row.id);
-                      selectItemInvIn(row.id, row.name);
-                    }}
+                    onClick={() => pickItem(row)}
                   >
                     <span className="pick-id">{row.id}</span>
                     <span className="pick-name">{row.name}</span>
@@ -182,15 +229,33 @@ function CreateInvoiceIn({
             <div className="form-grid">
               <div className="field">
                 <label htmlFor="selectedItemIdInv">Item ID</label>
-                <input className="input" id="selectedItemIdInv" readOnly placeholder="—" />
+                <input
+                  className="input"
+                  id="selectedItemIdInv"
+                  readOnly
+                  placeholder="—"
+                  value={pickedItem?.id ?? ""}
+                />
               </div>
               <div className="field">
                 <label htmlFor="selectedItemName">Item name</label>
-                <input className="input" id="selectedItemName" readOnly placeholder="—" />
+                <input
+                  className="input"
+                  id="selectedItemName"
+                  readOnly
+                  placeholder="—"
+                  value={pickedItem?.name ?? ""}
+                />
               </div>
               <div className="field">
-                <label htmlFor="selectedItemPrice">Buy price (EGP)</label>
-                <input className="input" id="selectedItemPrice" readOnly placeholder="—" />
+                <label htmlFor="selectedItemPrice">Price (EGP)</label>
+                <input
+                  className="input"
+                  id="selectedItemPrice"
+                  readOnly
+                  placeholder="—"
+                  value={pickedItem?.buyPrice ?? ""}
+                />
               </div>
               <div className="field">
                 <label htmlFor="selectedItemCount">Quantity</label>
@@ -199,18 +264,26 @@ function CreateInvoiceIn({
                   type="number"
                   id="selectedItemCount"
                   min="1"
-                  onChange={setItemPriceForInvIn}
+                  value={quantity}
+                  onChange={(event) => setQuantity(event.target.value)}
                 />
               </div>
               <div className="field">
                 <label htmlFor="selectedItemTotal">Line total (EGP)</label>
-                <input className="input" id="selectedItemTotal" readOnly placeholder="—" />
+                <input
+                  className="input"
+                  id="selectedItemTotal"
+                  readOnly
+                  placeholder="—"
+                  value={pickedItem ? lineTotal.toFixed(2) : ""}
+                />
               </div>
               <div className="field" style={{ justifyContent: "flex-end" }}>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  onClick={addToInvIn}
+                  onClick={addLine}
+                  disabled={!pickedItem}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                   Add item
@@ -238,9 +311,22 @@ function CreateInvoiceIn({
             <span>Total amount</span>
             <strong>{money(totalAmount)} EGP</strong>
           </div>
-          <button type="button" className="btn btn-primary" onClick={createInvIn}>
-            Create invoice
-          </button>
+          <div className="invoice-actions">
+            {create.isError && (
+              <p className="form-error">{create.error.message}</p>
+            )}
+            {create.isSuccess && (
+              <span className="badge badge-ok">Invoice saved</span>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={save}
+              disabled={!canSave}
+            >
+              {create.isPending ? "Saving…" : "Create invoice"}
+            </button>
+          </div>
         </div>
       </section>
     </div>

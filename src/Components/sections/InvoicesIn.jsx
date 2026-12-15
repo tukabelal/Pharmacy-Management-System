@@ -3,6 +3,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import DataTable from "../DataTable";
 import Modal from "../Modal";
+import { useInvoiceLines, useInvoicesQuery } from "../../hooks/usePharmacy";
+import { useDeleteRecords } from "../../hooks/usePharmacyMutations";
+import { filterBy } from "../../lib/filter";
 
 const money = (value) =>
   Number(value || 0).toLocaleString("en-US", {
@@ -18,17 +21,18 @@ const lineColumns = [
   { key: "total_price", label: "Line total", align: "right", className: "strong" },
 ];
 
-function InvoicesIn({
-  invoicesInForMainSearch,
-  getInvoiceIn,
-  invoicesDataIn,
-  deleter,
-  setActiveSection,
-}) {
+function InvoicesIn({ search, setActiveSection }) {
+  const { data, isPending, error, refetch } = useInvoicesQuery();
+  const invoices = data?.invoicesIn ?? [];
+  const rows = filterBy(invoices, search, ["id"]);
+
   const [openId, setOpenId] = useState(null);
-  const open = invoicesInForMainSearch.find(
-    (row) => String(row.id) === String(openId)
-  );
+  const [selected, setSelected] = useState([]);
+  const remove = useDeleteRecords();
+
+  // The open invoice's lines are their own query, keyed by the invoice id.
+  const lines = useInvoiceLines("in", openId);
+  const open = invoices.find((row) => String(row.id) === String(openId));
 
   const columns = [
     {
@@ -39,10 +43,7 @@ function InvoicesIn({
         <button
           type="button"
           className="link-cell"
-          onClick={() => {
-            setOpenId(row.id);
-            getInvoiceIn(row.id);
-          }}
+          onClick={() => setOpenId(row.id)}
         >
           {row.id}
         </button>
@@ -54,7 +55,22 @@ function InvoicesIn({
     { key: "total", label: "Total (EGP)", align: "right", className: "strong" },
   ];
 
-  const lineTotal = invoicesDataIn.reduce(
+  const toggleRow = (id) =>
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id]
+    );
+
+  const handleDelete = () => {
+    remove.reset();
+    remove.mutate(
+      { target: "invoiceIn", ids: selected },
+      { onSuccess: () => setSelected([]) }
+    );
+  };
+
+  const lineTotal = (lines.data ?? []).reduce(
     (sum, line) => sum + Number(line.total_price || 0),
     0
   );
@@ -65,18 +81,21 @@ function InvoicesIn({
         <div>
           <h1 className="page-title">Invoices In</h1>
           <p className="page-sub">
-            {invoicesInForMainSearch.length} purchase invoices from suppliers.
-            Open one to see the lines.
+            {rows.length} purchase invoices from suppliers. Open one to see the
+            lines.
           </p>
         </div>
         <div className="toolbar">
           <button
             type="button"
             className="btn btn-danger"
-            onClick={() => deleter("invoiceIn")}
+            onClick={handleDelete}
+            disabled={selected.length === 0 || remove.isPending}
           >
             <FontAwesomeIcon icon={faTrash} />
-            Delete selected
+            {remove.isPending
+              ? "Deleting…"
+              : `Delete selected${selected.length ? ` (${selected.length})` : ""}`}
           </button>
           <button
             type="button"
@@ -89,12 +108,18 @@ function InvoicesIn({
         </div>
       </div>
 
+      {remove.isError && <p className="form-error">{remove.error.message}</p>}
+
       <div className="card">
         <DataTable
           columns={columns}
-          rows={invoicesInForMainSearch}
+          rows={rows}
           selectable
-          checkboxClass="idInvoiceInCheck"
+          selectedIds={selected}
+          onToggleRow={toggleRow}
+          loading={isPending}
+          error={error ? error.message : null}
+          onRetry={refetch}
           emptyLabel="No purchase invoices yet."
         />
       </div>
@@ -116,8 +141,11 @@ function InvoicesIn({
         >
           <DataTable
             columns={lineColumns}
-            rows={invoicesDataIn}
+            rows={lines.data ?? []}
             rowKey={(row) => row.itemId}
+            loading={lines.isPending}
+            error={lines.error ? lines.error.message : null}
+            onRetry={lines.refetch}
             emptyLabel="No lines on this invoice."
           />
         </Modal>

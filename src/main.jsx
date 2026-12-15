@@ -4,6 +4,8 @@ import "./index.css";
 import App from "./App.jsx";
 import ErrorBoundary from "./Components/error";
 import { BrowserRouter } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./api/queryClient";
 
 // On GitHub Pages the app is served from /Pharmacy-Management-System/, so the
 // router has to be told about that prefix or no route matches.
@@ -15,9 +17,11 @@ const basename =
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
     <StrictMode>
-      <BrowserRouter basename={basename}>
-        <App />
-      </BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter basename={basename}>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
     </StrictMode>
   </ErrorBoundary>
 );

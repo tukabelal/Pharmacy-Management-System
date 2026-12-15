@@ -25,11 +25,12 @@ With the API running locally, the fallback never fires and every request goes to
 - An invoice opens in a dialog showing its lines, prices and totals
 - Add and delete for every list, and two create-invoice screens that build an invoice line by line
 - One accent colour, one type scale and one set of surfaces across every screen, with a layout that holds up on a phone
-- Data loaded from a PHP API with `fetch`
+- Data loaded from a PHP API with `fetch`, cached and refreshed through TanStack Query
 
 ## Built with
 
-- React 19 with hooks (`useState`, `useEffect`)
+- React 19 with hooks (`useState`, `useMemo`, `useEffect`)
+- TanStack Query 5 for every read and every write
 - Vite 6
 - React Router 7
 - Font Awesome icons
@@ -38,14 +39,30 @@ With the API running locally, the fallback never fires and every request goes to
 
 | File | What is in it |
 | --- | --- |
-| `src/Components/home.jsx` | The dashboard: the state, the handlers, the overview numbers, and which section is showing |
-| `src/Components/sections/` | One component per screen: Items, Inventory, Companies, Customers, Suppliers, Invoices In, Invoices Out, Create Invoice In, Create Invoice Out, Reports |
-| `src/Components/DataTable.jsx` | The table every list screen uses: columns, the row checkbox, empty states |
+| `src/Components/home.jsx` | The shell: sidebar, search, sign out, the dashboard overview, and which section is showing |
+| `src/Components/sections/` | One component per screen: Items, Inventory, Companies, Customers, Suppliers, Invoices In, Invoices Out, Create Invoice In, Create Invoice Out, Reports. Each one owns its query, its mutations and its form |
+| `src/Components/DataTable.jsx` | The table every list screen uses: columns, the row checkbox, loading and error rows, empty states |
 | `src/Components/Modal.jsx` | The dialog the add forms and the invoice details open in |
-| `src/api/client.js` | Every request goes through here, with the fallback to sample data |
+| `src/hooks/usePharmacy.js` | The reads: the five record lists, both invoice lists, one invoice's lines, one report's lines |
+| `src/hooks/usePharmacyMutations.js` | The writes: add a record, delete a selection, save an invoice, sign out |
+| `src/api/queryClient.js` | The one query cache, and its defaults |
+| `src/api/queryKeys.js` | Every cache key, in one place |
+| `src/api/client.js` | Every request goes through here, with the fallback to sample data and the session check |
 | `src/api/mockApi.js` | The stand-in for the API: answers each endpoint from the sample records, and holds add and delete in memory |
 | `src/api/sampleData.js` | The sample records themselves |
+| `src/lib/filter.js` | The one function the search box uses |
 | `src/index.css` | The design tokens (colour, spacing, type, radius) and the shared pieces: buttons, cards, tables, forms, dialogs |
+
+## How the data layer works
+
+Every read is a `useQuery` and every write is a `useMutation`. The screens never fetch inside `useEffect` and never keep a second copy of a list in state.
+
+- `usePharmacyQuery()` reads `pharmacy.php` once and hands back companies, stores, items, suppliers and customers. The dashboard and the five record screens all read that same cache entry, so moving between them costs no request.
+- `useInvoicesQuery()` does the same for `invoices.php`: invoices in, invoices out, the next free id for each, and the reports.
+- `useInvoiceLines(direction, id)` and `useReportLines(id)` only run once a dialog has an id to ask about, which is what `enabled` is for.
+- `useInsertRecord(type)`, `useDeleteRecords()` and `useCreateInvoice()` are the writes. Each one invalidates the key it changed, and that invalidation is what puts the new row on screen. There is no reload function to forget to call.
+
+`src/api/queryKeys.js` holds the keys so an invalidation cannot miss a list because of a typo, and every list screen renders the query's `isPending` and `error` states inside its table, so a slow or failing request never looks like an empty table.
 
 ## About the API
 
@@ -81,6 +98,6 @@ The build targets the demo address, so `base` is `/Pharmacy-Management-System/` 
 
 ## What I would do next
 
-- Add loading and error states to each request.
-- Move the form handlers off `document.getElementById` and onto state, so the inputs are controlled the way the rest of the app is.
 - Put the PHP API and a SQL schema in the repository, so it runs against real data instead of sample data.
+- Split the bundle so the dashboard does not carry the invoice screens, which is the only thing keeping the first load over 100 kB gzipped.
+- Add a test for the invoice totals, since that arithmetic is the part a pharmacist would notice going wrong.

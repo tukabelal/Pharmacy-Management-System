@@ -1,27 +1,43 @@
-import React from "react";
+import React, { useState } from "react";
 import DataTable from "../DataTable";
 import Modal from "../Modal";
+import {
+  useInvoiceLines,
+  useInvoicesQuery,
+  useReportLines,
+} from "../../hooks/usePharmacy";
+import { filterBy } from "../../lib/filter";
 
-const money = (value) =>
-  Number(value || 0).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+const inColumns = [
+  { key: "itemId", label: "Item ID", width: "80px", className: "muted" },
+  { key: "item_name", label: "Item", className: "strong" },
+  { key: "itemCount", label: "Qty", align: "right" },
+  { key: "buyPrice", label: "Buy price", align: "right" },
+  { key: "total_price", label: "Line total", align: "right", className: "strong" },
+];
 
-function Reports({
-  reportsForMainSearch,
-  showPopup2,
-  togglePopup2,
-  getReportData,
-  reportData,
-  togglePopup3,
-  showPopup3,
-  setShowPopup3,
-  invoicesDataIn,
-  showPopup4,
-  setShowPopup4,
-  invoicesDataOut,
-}) {
+const outColumns = [
+  { key: "itemId", label: "Item ID", width: "80px", className: "muted" },
+  { key: "item_name", label: "Item", className: "strong" },
+  { key: "itemCount", label: "Qty", align: "right" },
+  { key: "salePrice", label: "Sale price", align: "right" },
+  { key: "total_price", label: "Line total", align: "right", className: "strong" },
+];
+
+function Reports({ search }) {
+  const { data, isPending, error, refetch } = useInvoicesQuery();
+  const reports = data?.reports ?? [];
+  const rows = filterBy(reports, search, ["date_created"]);
+
+  const [openReportId, setOpenReportId] = useState(null);
+  const [openInvoice, setOpenInvoice] = useState(null);
+
+  const reportLines = useReportLines(openReportId);
+  const invoiceLines = useInvoiceLines(
+    openInvoice?.direction ?? "in",
+    openInvoice?.id ?? null
+  );
+
   const columns = [
     {
       key: "id",
@@ -31,10 +47,7 @@ function Reports({
         <button
           type="button"
           className="link-cell"
-          onClick={() => {
-            togglePopup2();
-            getReportData(row.id);
-          }}
+          onClick={() => setOpenReportId(row.id)}
         >
           {row.id}
         </button>
@@ -53,7 +66,12 @@ function Reports({
         <button
           type="button"
           className="link-cell"
-          onClick={() => togglePopup3(row.invId, row.type)}
+          onClick={() =>
+            setOpenInvoice({
+              direction: String(row.type).toLowerCase() === "in" ? "in" : "out",
+              id: row.invId,
+            })
+          }
         >
           {row.invId}
         </button>
@@ -76,30 +94,14 @@ function Reports({
     { key: "total_inv", label: "Total (EGP)", align: "right", className: "strong" },
   ];
 
-  const inColumns = [
-    { key: "itemId", label: "Item ID", width: "80px", className: "muted" },
-    { key: "item_name", label: "Item", className: "strong" },
-    { key: "itemCount", label: "Qty", align: "right" },
-    { key: "buyPrice", label: "Buy price", align: "right" },
-    { key: "total_price", label: "Line total", align: "right", className: "strong" },
-  ];
-
-  const outColumns = [
-    { key: "itemId", label: "Item ID", width: "80px", className: "muted" },
-    { key: "item_name", label: "Item", className: "strong" },
-    { key: "itemCount", label: "Qty", align: "right" },
-    { key: "salePrice", label: "Sale price", align: "right" },
-    { key: "total_price", label: "Line total", align: "right", className: "strong" },
-  ];
-
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1 className="page-title">Reports</h1>
           <p className="page-sub">
-            {reportsForMainSearch.length} saved invoices, newest first. Open one
-            to see the invoice it came from.
+            {rows.length} saved invoices, newest first. Open one to see the
+            invoice it came from.
           </p>
         </div>
       </div>
@@ -107,54 +109,55 @@ function Reports({
       <div className="card">
         <DataTable
           columns={columns}
-          rows={reportsForMainSearch}
+          rows={rows}
+          loading={isPending}
+          error={error ? error.message : null}
+          onRetry={refetch}
           emptyLabel="No reports yet."
         />
       </div>
 
-      {showPopup2 && (
+      {openReportId !== null && (
         <Modal
           size="lg"
           title="Report"
           subtitle="Each line is one saved invoice. Open it for the items."
-          onClose={togglePopup2}
+          onClose={() => setOpenReportId(null)}
         >
           <DataTable
             columns={reportColumns}
-            rows={reportData}
+            rows={reportLines.data ?? []}
             rowKey={(row) => `${row.type}-${row.invId}`}
+            loading={reportLines.isPending}
+            error={reportLines.error ? reportLines.error.message : null}
+            onRetry={reportLines.refetch}
             emptyLabel="No invoices in this report."
           />
         </Modal>
       )}
 
-      {showPopup3 && (
+      {openInvoice !== null && (
         <Modal
           size="lg"
-          title="Purchase invoice lines"
-          subtitle="What was bought on this invoice."
-          onClose={() => setShowPopup3(false)}
+          title={
+            openInvoice.direction === "in"
+              ? "Purchase invoice lines"
+              : "Sales invoice lines"
+          }
+          subtitle={
+            openInvoice.direction === "in"
+              ? "What was bought on this invoice."
+              : "What was sold on this invoice."
+          }
+          onClose={() => setOpenInvoice(null)}
         >
           <DataTable
-            columns={inColumns}
-            rows={invoicesDataIn}
+            columns={openInvoice.direction === "in" ? inColumns : outColumns}
+            rows={invoiceLines.data ?? []}
             rowKey={(row) => row.itemId}
-            emptyLabel="No lines on this invoice."
-          />
-        </Modal>
-      )}
-
-      {showPopup4 && (
-        <Modal
-          size="lg"
-          title="Sales invoice lines"
-          subtitle="What was sold on this invoice."
-          onClose={() => setShowPopup4(false)}
-        >
-          <DataTable
-            columns={outColumns}
-            rows={invoicesDataOut}
-            rowKey={(row) => row.itemId}
+            loading={invoiceLines.isPending}
+            error={invoiceLines.error ? invoiceLines.error.message : null}
+            onRetry={invoiceLines.refetch}
             emptyLabel="No lines on this invoice."
           />
         </Modal>

@@ -9,6 +9,10 @@ import { mockResponse } from "./mockApi";
 // fallback never fires and every request goes to PHP as before.
 const API_PATH = "/api/ct/";
 
+// Fired when the API answers "loggedOut", so the app can drop the session and
+// send the user back to the login screen.
+export const SESSION_EXPIRED_EVENT = "pharmacy:session-expired";
+
 export function apiPost(endpoint, body) {
   return fetch(API_PATH + endpoint, {
     method: "POST",
@@ -28,4 +32,17 @@ export function apiPost(endpoint, body) {
       );
       return mockResponse(endpoint, body);
     });
+}
+
+// Every screen's data call goes through this instead of apiPost, so the
+// session check lives in one place: one answer from PHP means "signed out",
+// and it is turned into an error the query layer can show.
+export function apiData(endpoint, body) {
+  return apiPost(endpoint, body).then((result) => {
+    if (result === "loggedOut") {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      throw new Error("The session has ended. Sign in again.");
+    }
+    return result;
+  });
 }

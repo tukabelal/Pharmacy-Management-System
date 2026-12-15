@@ -1,14 +1,23 @@
 import React from "react";
 
-// One table for every list screen. The checkbox column keeps the row id on the
-// input, because the delete handlers read the checked boxes by id.
+// One table for every list screen.
+//
+// The screen that owns the list also owns the selection: it passes the ids that
+// are checked and the function that toggles one row, so a delete knows exactly
+// which rows were chosen without reading the DOM. Loading and error states are
+// rows in the same table, so a slow or failing request never looks like an
+// empty table.
 function DataTable({
   columns,
   rows,
   rowKey = "id",
   selectable = false,
-  checkboxClass,
+  selectedIds,
+  onToggleRow,
   emptyLabel = "No data available.",
+  loading = false,
+  error = null,
+  onRetry,
   onRowClick,
 }) {
   const keyOf =
@@ -17,6 +26,17 @@ function DataTable({
     [column.align === "right" ? "num" : "", column.className || ""]
       .join(" ")
       .trim();
+  const spanAll = columns.length + (selectable ? 1 : 0);
+  const isSelected = (row) =>
+    Boolean(selectedIds) && selectedIds.includes(String(row.id));
+
+  const stateRow = (content) => (
+    <tr>
+      <td className="empty" colSpan={spanAll}>
+        {content}
+      </td>
+    </tr>
+  );
 
   return (
     <div className="table-wrap">
@@ -36,15 +56,26 @@ function DataTable({
           </tr>
         </thead>
         <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td
-                className="empty"
-                colSpan={columns.length + (selectable ? 1 : 0)}
-              >
-                {emptyLabel}
-              </td>
-            </tr>
+          {error ? (
+            stateRow(
+              <span className="table-state">
+                <span>{error}</span>
+                {onRetry && (
+                  <button type="button" className="btn btn-sm" onClick={onRetry}>
+                    Try again
+                  </button>
+                )}
+              </span>
+            )
+          ) : loading ? (
+            stateRow(
+              <span className="table-state">
+                <span className="spinner" aria-hidden="true" />
+                <span>Loading…</span>
+              </span>
+            )
+          ) : rows.length === 0 ? (
+            stateRow(emptyLabel)
           ) : (
             rows.map((row) => (
               <tr
@@ -57,8 +88,9 @@ function DataTable({
                     <input
                       type="checkbox"
                       id={row.id}
-                      className={checkboxClass}
                       aria-label={`Select ${row.id}`}
+                      checked={isSelected(row)}
+                      onChange={() => onToggleRow?.(String(row.id))}
                     />
                   </td>
                 )}
