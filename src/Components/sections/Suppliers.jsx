@@ -1,119 +1,142 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import DataTable from "../DataTable";
+import Modal from "../Modal";
 
-function Suppliers({ supplierForMainSearch, showPopup, togglePopup, insertSupplier, deleter }) {
+const columns = [
+  { key: "id", label: "ID", width: "64px", className: "muted" },
+  { key: "name", label: "Name", className: "strong wrap" },
+  { key: "phone", label: "Phone" },
+  { key: "ownerName", label: "Owner" },
+  { key: "ownerPhone", label: "Owner phone", className: "muted" },
+  { key: "managerName", label: "Manager" },
+  { key: "managerPhone", label: "Manager phone", className: "muted" },
+  { key: "address", label: "Address", className: "wrap" },
+];
+
+function Suppliers({
+  supplierForMainSearch,
+  showPopup,
+  togglePopup,
+  insertSupplier,
+  deleter,
+}) {
   return (
-    <div className="company-page">
-      <h2>Suppliers</h2>
-      <div className="company-table">
-        <div className="table-item header">
-          <p></p>
-          <p>ID</p>
-          <p>Name</p>
-          <p>Phone</p>
-          <p>Owner Name</p>
-          <p>Owner Phone</p>
-          <p>Manager Name</p>
-          <p>Manager Phone</p>
-          <p>Address</p>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Suppliers</h1>
+          <p className="page-sub">
+            {supplierForMainSearch.length} distributors, with the owner and the
+            manager to call.
+          </p>
         </div>
-        {supplierForMainSearch.length > 0 ? (
-          supplierForMainSearch.map((item) => (
-            <div key={item.id} className="table-item">
-              <input
-                type="checkbox"
-                id={item.id}
-                className="idSupplierCheck"
-              />
-              <p>{item.id}</p>
-              <p>{item.name}</p>
-              <p>{item.phone}</p>
-              <p>{item.ownerName}</p>
-              <p>{item.ownerPhone}</p>
-              <p>{item.managerName}</p>
-              <p>{item.managerPhone}</p>
-              <p>{item.address}</p>
-            </div>
-          ))
-        ) : (
-          <p>No supplier data available.</p>
-        )}
+        <div className="toolbar">
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => deleter("supplier")}
+          >
+            <FontAwesomeIcon icon={faTrash} />
+            Delete selected
+          </button>
+          <button type="button" className="btn btn-primary" onClick={togglePopup}>
+            <FontAwesomeIcon icon={faPlus} />
+            Add supplier
+          </button>
+        </div>
       </div>
-      <div>
-        <button className="add2" onClick={togglePopup}>
-          <FontAwesomeIcon
-            icon={faPlus}
-            style={{ color: "#ffffff" }}
-            size="2xl"
-          />
-        </button>
-        <br />
-        <button className="delete" onClick={() => deleter("supplier")}>
-          <FontAwesomeIcon
-            icon={faTrash}
-            style={{ color: "#ffffff" }}
-            size="xl"
-          />
-        </button>
+
+      <div className="card">
+        <DataTable
+          columns={columns}
+          rows={supplierForMainSearch}
+          selectable
+          checkboxClass="idSupplierCheck"
+          emptyLabel="No suppliers yet."
+        />
       </div>
+
       {showPopup && (
-        <div className="popup">
-          <div className="popup-content">
-            <h2>Add Supplier</h2>
-            <input
-              type="input"
-              placeholder="add supplier name"
-              id="supplierName"
-            />
-            <br />
-            <input
-              type="input"
-              placeholder="add supplier phone"
-              id="supplierPhone"
-            />
-            <br />
-            <input
-              type="input"
-              placeholder="add owner name"
-              id="supplierOwnerName"
-            />
-            <br />
-
-            <input
-              type="input"
-              placeholder="add owner phone"
-              id="supplierOwnerPhone"
-            />
-            <br />
-
-            <input
-              type="input"
-              placeholder="add manager name"
-              id="supplierManagerName"
-            />
-            <br />
-
-            <input
-              type="input"
-              placeholder="add manager phone"
-              id="supplierManagerPhone"
-            />
-            <br />
-            <input
-              type="input"
-              placeholder="add address"
-              id="supplierAddress"
-            />
-
-            <button className="xSup" onClick={togglePopup}>
-              X
-            </button>
-            <button className="add3" onClick={insertSupplier}>
-              Add
-            </button>
+        <Modal
+          title="Add supplier"
+          subtitle="The distributor the pharmacy orders stock from."
+          onClose={togglePopup}
+          footer={
+            <>
+              <button type="button" className="btn" onClick={togglePopup}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={insertSupplier}
+              >
+                Add supplier
+              </button>
+            </>
+          }
+        >
+          <div className="form-grid">
+            <div className="field field-full">
+              <label htmlFor="supplierName">Name</label>
+              <input
+                className="input"
+                id="supplierName"
+                placeholder="Ibn Sina Pharma"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierPhone">Phone</label>
+              <input
+                className="input"
+                id="supplierPhone"
+                placeholder="022 345 1111"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierAddress">Address</label>
+              <input
+                className="input"
+                id="supplierAddress"
+                placeholder="El Marg, Cairo"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierOwnerName">Owner name</label>
+              <input
+                className="input"
+                id="supplierOwnerName"
+                placeholder="Ahmed Selim"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierOwnerPhone">Owner phone</label>
+              <input
+                className="input"
+                id="supplierOwnerPhone"
+                placeholder="0100 123 4567"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierManagerName">Manager name</label>
+              <input
+                className="input"
+                id="supplierManagerName"
+                placeholder="Karim Fouad"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="supplierManagerPhone">Manager phone</label>
+              <input
+                className="input"
+                id="supplierManagerPhone"
+                placeholder="0100 765 4321"
+              />
+            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

@@ -1,98 +1,127 @@
-import React from "react";
+import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import DataTable from "../DataTable";
+import Modal from "../Modal";
 
-function InvoicesIn({ invoicesInForMainSearch, showPopup2, togglePopup2, getInvoiceIn, invoicesDataIn, deleter, setActiveSection }) {
-  return (
-    <div className="company-page">
-      <h2>Invoices In</h2>
-      <div className="company-table">
-        <div className="table-item header">
-          <p></p>
-          <p>ID</p>
-          <p>Employee Name</p>
-          <p>Supplier Name</p>
-          <p>Date</p>
-          <p>total</p>
-        </div>
-        {invoicesInForMainSearch.length > 0 ? (
-          invoicesInForMainSearch.map((item) => (
-            <div key={item.id} className="table-item">
-              <input
-                type="checkbox"
-                id={item.id}
-                className="idInvoiceInCheck"
-              />
-              <p
-                onClick={() => {
-                  togglePopup2();
-                  getInvoiceIn(item.id);
-                }}
-                className="button-table"
-              >
-                {item.id}
-              </p>
-              <p>{item.emp_name}</p>
-              <p>{item.supp_name}</p>
-              <p>{item.dateCreated}</p>
-              <p>{item.total}</p>
-              {showPopup2 && (
-                <div className="company-page">
-                  <div className="companyy-table">
-                    <div className="table-item header">
-                      <p>Item ID </p>
-                      <p>Item Name</p>
-                      <p>Item Count</p>
-                      <p>Item Buy Price</p>
-                      <p>Item Total</p>
-                      <button className="xInvIn" onClick={togglePopup2}>
-                        X
-                      </button>
-                      <br />
-                    </div>
-                    {invoicesDataIn.length > 0 ? (
-                      invoicesDataIn.map((item) => (
-                        <div key={item.id} className="table-item">
-                          <p>{item.itemId}</p>
-                          <p>{item.item_name}</p>
-                          <p>{item.itemCount}</p>
-                          <p>{item.buyPrice}</p>
-                          <p>{item.total_price}</p>
-                          <p></p>
-                        </div>
-                      ))
-                    ) : (
-                      <p>No item data available.</p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))
-        ) : (
-          <p>No supplier data available.</p>
-        )}
-      </div>
-      <div>
+const money = (value) =>
+  Number(value || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+const lineColumns = [
+  { key: "itemId", label: "Item ID", width: "80px", className: "muted" },
+  { key: "item_name", label: "Item", className: "strong" },
+  { key: "itemCount", label: "Qty", align: "right" },
+  { key: "buyPrice", label: "Buy price", align: "right" },
+  { key: "total_price", label: "Line total", align: "right", className: "strong" },
+];
+
+function InvoicesIn({
+  invoicesInForMainSearch,
+  getInvoiceIn,
+  invoicesDataIn,
+  deleter,
+  setActiveSection,
+}) {
+  const [openId, setOpenId] = useState(null);
+  const open = invoicesInForMainSearch.find(
+    (row) => String(row.id) === String(openId)
+  );
+
+  const columns = [
+    {
+      key: "id",
+      label: "Invoice",
+      width: "96px",
+      render: (row) => (
         <button
-          className="add2"
-          onClick={() => setActiveSection("createInvoiceIn")}
+          type="button"
+          className="link-cell"
+          onClick={() => {
+            setOpenId(row.id);
+            getInvoiceIn(row.id);
+          }}
         >
-          <FontAwesomeIcon
-            icon={faPlus}
-            style={{ color: "#ffffff" }}
-            size="2xl"
-          />
+          {row.id}
         </button>
-        <br />
-        <button className="delete" onClick={() => deleter("invoiceIn")}>
-          <FontAwesomeIcon
-            icon={faTrash}
-            style={{ color: "#ffffff" }}
-            size="xl"
-          />
-        </button>
+      ),
+    },
+    { key: "emp_name", label: "Recorded by" },
+    { key: "supp_name", label: "Supplier" },
+    { key: "dateCreated", label: "Date", className: "muted" },
+    { key: "total", label: "Total (EGP)", align: "right", className: "strong" },
+  ];
+
+  const lineTotal = invoicesDataIn.reduce(
+    (sum, line) => sum + Number(line.total_price || 0),
+    0
+  );
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Invoices In</h1>
+          <p className="page-sub">
+            {invoicesInForMainSearch.length} purchase invoices from suppliers.
+            Open one to see the lines.
+          </p>
+        </div>
+        <div className="toolbar">
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => deleter("invoiceIn")}
+          >
+            <FontAwesomeIcon icon={faTrash} />
+            Delete selected
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setActiveSection("createInvoiceIn")}
+          >
+            <FontAwesomeIcon icon={faPlus} />
+            New invoice in
+          </button>
+        </div>
       </div>
+
+      <div className="card">
+        <DataTable
+          columns={columns}
+          rows={invoicesInForMainSearch}
+          selectable
+          checkboxClass="idInvoiceInCheck"
+          emptyLabel="No purchase invoices yet."
+        />
+      </div>
+
+      {open && (
+        <Modal
+          size="lg"
+          title={`Invoice ${open.id}`}
+          subtitle={`${open.supp_name} · ${open.dateCreated} · recorded by ${open.emp_name}`}
+          onClose={() => setOpenId(null)}
+          footer={
+            <>
+              <span className="badge">Items bought</span>
+              <span className="badge badge-accent">
+                {money(lineTotal)} EGP
+              </span>
+            </>
+          }
+        >
+          <DataTable
+            columns={lineColumns}
+            rows={invoicesDataIn}
+            rowKey={(row) => row.itemId}
+            emptyLabel="No lines on this invoice."
+          />
+        </Modal>
+      )}
     </div>
   );
 }

@@ -1,117 +1,134 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import DataTable from "../DataTable";
+import Modal from "../Modal";
 
-function Customers({ customerForMainSearch, showPopup, togglePopup, insertCustomer, deleter }) {
+const columns = [
+  { key: "id", label: "ID", width: "64px", className: "muted" },
+  { key: "name", label: "Name", className: "strong wrap" },
+  { key: "gender", label: "Gender" },
+  { key: "phone", label: "Phone" },
+  { key: "address", label: "Address", className: "wrap" },
+  { key: "startDate", label: "Customer since", className: "muted" },
+  { key: "birthDate", label: "Date of birth", className: "muted" },
+  { key: "otherDetails", label: "Notes", className: "wrap" },
+];
+
+function Customers({
+  customerForMainSearch,
+  showPopup,
+  togglePopup,
+  insertCustomer,
+  deleter,
+}) {
   return (
-    <div className="company-page">
-      <h2>Customers</h2>
-      <div className="company-table">
-        <div className="table-item header">
-          <p></p>
-          <p>ID</p>
-          <p>Name</p>
-          <p>Gender</p>
-          <p>Phone</p>
-          <p>Address</p>
-          <p>Start Date</p>
-          <p>Birth Date</p>
-          <p>Other Details</p>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Customers</h1>
+          <p className="page-sub">
+            {customerForMainSearch.length} people on file, with the notes the
+            pharmacist needs before dispensing.
+          </p>
         </div>
-        {customerForMainSearch.length > 0 ? (
-          customerForMainSearch.map((item) => (
-            <div key={item.id} className="table-item">
-              <input
-                type="checkbox"
-                id={item.id}
-                className="idCustomerCheck"
-              />
-              <p>{item.id}</p>
-              <p>{item.name}</p>
-              <p>{item.gender}</p>
-              <p>{item.phone}</p>
-              <p>{item.address}</p>
-              <p>{item.startDate}</p>
-              <p>{item.birthDate}</p>
-              <p>{item.otherDetails}</p>
-            </div>
-          ))
-        ) : (
-          <p>No customer data available.</p>
-        )}
+        <div className="toolbar">
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => deleter("customer")}
+          >
+            <FontAwesomeIcon icon={faTrash} />
+            Delete selected
+          </button>
+          <button type="button" className="btn btn-primary" onClick={togglePopup}>
+            <FontAwesomeIcon icon={faPlus} />
+            Add customer
+          </button>
+        </div>
       </div>
-      <div>
-        <button className="add2" onClick={togglePopup}>
-          <FontAwesomeIcon
-            icon={faPlus}
-            style={{ color: "#ffffff" }}
-            size="2xl"
-          />
-        </button>
-        <br />
-        <button className="delete" onClick={() => deleter("customer")}>
-          <FontAwesomeIcon
-            icon={faTrash}
-            style={{ color: "#ffffff" }}
-            size="xl"
-          />
-        </button>
+
+      <div className="card">
+        <DataTable
+          columns={columns}
+          rows={customerForMainSearch}
+          selectable
+          checkboxClass="idCustomerCheck"
+          emptyLabel="No customers yet."
+        />
       </div>
+
       {showPopup && (
-        <div className="popup">
-          <div className="popup-content">
-            <h2>Add Customer</h2>
-            <input
-              type="input"
-              placeholder="add customer name"
-              id="customerName"
-            />
-            <br />
-            <input
-              type="input"
-              placeholder="add customer gender"
-              id="customerGender"
-            />
-            <br />
-
-            <input
-              type="input"
-              placeholder="add customer phone"
-              id="customerPhone"
-            />
-            <br />
-
-            <input
-              type="input"
-              placeholder="add customer address"
-              id="customerAddress"
-            />
-            <br />
-            <input
-              type="date"
-              placeholder="add customer start date"
-              id="customerStartDate"
-            />
-            <br />
-            <input
-              type="date"
-              placeholder="add customer birth date"
-              id="customerBirthDate"
-            />
-            <br />
-            <input
-              type="input"
-              placeholder="add customer other details"
-              id="customerOtherDetails"
-            />
-            <button className="x" onClick={togglePopup}>
-              X
-            </button>
-            <button className="add3" onClick={insertCustomer}>
-              Add
-            </button>
+        <Modal
+          title="Add customer"
+          subtitle="Who they are, how to reach them, and anything to know before dispensing."
+          onClose={togglePopup}
+          footer={
+            <>
+              <button type="button" className="btn" onClick={togglePopup}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={insertCustomer}
+              >
+                Add customer
+              </button>
+            </>
+          }
+        >
+          <div className="form-grid">
+            <div className="field field-full">
+              <label htmlFor="customerName">Name</label>
+              <input
+                className="input"
+                id="customerName"
+                placeholder="Sara Mahmoud"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="customerGender">Gender</label>
+              <select className="select" id="customerGender">
+                <option hidden>Select gender</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="customerPhone">Phone</label>
+              <input
+                className="input"
+                id="customerPhone"
+                placeholder="0100 111 2233"
+              />
+            </div>
+            <div className="field field-full">
+              <label htmlFor="customerAddress">Address</label>
+              <input
+                className="input"
+                id="customerAddress"
+                placeholder="El Bahr Street, Tanta"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="customerStartDate">Customer since</label>
+              <input className="input" type="date" id="customerStartDate" />
+            </div>
+            <div className="field">
+              <label htmlFor="customerBirthDate">Date of birth</label>
+              <input className="input" type="date" id="customerBirthDate" />
+            </div>
+            <div className="field field-full">
+              <label htmlFor="customerOtherDetails">Notes</label>
+              <input
+                className="input"
+                id="customerOtherDetails"
+                placeholder="Penicillin allergy"
+              />
+            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

@@ -1,175 +1,248 @@
-import React from "react";
+import React, { useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import DataTable from "../DataTable";
 
-function CreateInvoiceOut({ newInvOutId, customerForSearch, selectCustomer, handleCustomerSelect, itemForSearch, selectItem, handleItemSelect, setItemPriceForInvOut, addToInv, itemForCreateInvOut, delItemFromIn, totalAmount, createInvOut }) {
+const money = (value) =>
+  Number(value || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+const summaryColumns = [
+  { key: "id", label: "Item ID", width: "80px", className: "muted" },
+  { key: "name", label: "Item", className: "strong" },
+  { key: "price", label: "Price (EGP)", align: "right" },
+  { key: "count", label: "Qty", align: "right" },
+  { key: "total", label: "Line total (EGP)", align: "right", className: "strong" },
+];
+
+function CreateInvoiceOut({
+  newInvOutId,
+  customerForSearch,
+  selectCustomer,
+  handleCustomerSelect,
+  itemForSearch,
+  selectItem,
+  handleItemSelect,
+  setItemPriceForInvOut,
+  addToInv,
+  itemForCreateInvOut,
+  delItemFromIn,
+  totalAmount,
+  createInvOut,
+}) {
+  const [pickedCustomer, setPickedCustomer] = useState(null);
+  const [pickedItem, setPickedItem] = useState(null);
+
+  const rows = itemForCreateInvOut.map((line) => ({
+    ...line,
+    remove: () => delItemFromIn(line.id),
+  }));
+
+  const columns = summaryColumns.map((column) =>
+    column.key === "id"
+      ? {
+          ...column,
+          render: (row) => (
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={row.remove}
+              title="Remove this line"
+              aria-label={`Remove ${row.name}`}
+            >
+              <FontAwesomeIcon icon={faTrash} />
+            </button>
+          ),
+        }
+      : column
+  );
+
   return (
-    <div className="invoice-container-new">
-      <h2>Create Invoice Out</h2>
-      <h3 id="newInvOutId">{newInvOutId}</h3>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">Create Invoice Out</h1>
+          <p className="page-sub">
+            Invoice <strong>#{newInvOutId}</strong> · pick the customer, add the
+            items, then save.
+          </p>
+        </div>
+      </div>
 
-      <div className="invoice-wrapper-new">
-        <section className="customer-section-new">
-          <h4>Customer Selection</h4>
-          <div className="data-table-new">
-            <div className="data-header-new">
-              <p>ID</p>
-              <p>Customer</p>
+      <div className="invoice-layout">
+        <section className="card">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">Customer</h2>
+              <p className="card-sub">Search by name, then pick a row</p>
             </div>
-            {customerForSearch.length > 0 ? (
-              customerForSearch.map((item) => (
-                <div key={item.id} className="data-row-new">
-                  <p
-                    onClick={() => selectCustomer(item.id, item.name)}
-                    className="clickable-text-new"
-                  >
-                    {item.id}
-                  </p>
-                  <p>{item.name}</p>
-                </div>
-              ))
-            ) : (
-              <p>No customer data available.</p>
-            )}
           </div>
-          <div className="customer-inputs-new">
-            <input
-              className="searchCustomer-new"
-              id="searchCustomer"
-              placeholder="Search Customer By Name"
-              onChange={handleCustomerSelect}
-            />
-            <label className="label-new">Customer ID</label>
-            <input
-              type="text"
-              id="selectedCustomerId"
-              className="input-box-new readonly-field-new"
-              readOnly
-            />
-            <label className="label-new">Customer Name</label>
-            <input
-              type="text"
-              id="selectedCustomerName"
-              className="input-box-new readonly-field-new"
-              readOnly
-            />
+          <div className="card-body">
+            <div className="field" style={{ marginBottom: 14 }}>
+              <label htmlFor="searchCustomer">Search customer</label>
+              <input
+                className="input"
+                id="searchCustomer"
+                placeholder="Search customer by name"
+                onChange={handleCustomerSelect}
+              />
+            </div>
+            <div className="pick-list">
+              {customerForSearch.length > 0 ? (
+                customerForSearch.map((row) => (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={
+                      String(pickedCustomer) === String(row.id)
+                        ? "pick-row is-selected"
+                        : "pick-row"
+                    }
+                    onClick={() => {
+                      setPickedCustomer(row.id);
+                      selectCustomer(row.id, row.name);
+                    }}
+                  >
+                    <span className="pick-id">{row.id}</span>
+                    <span className="pick-name">{row.name}</span>
+                    <span className="pick-meta">{row.phone}</span>
+                  </button>
+                ))
+              ) : (
+                <p className="pick-empty">No customer matches that name.</p>
+              )}
+            </div>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="selectedCustomerId">Customer ID</label>
+                <input
+                  className="input"
+                  id="selectedCustomerId"
+                  readOnly
+                  placeholder="—"
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="selectedCustomerName">Customer name</label>
+                <input
+                  className="input"
+                  id="selectedCustomerName"
+                  readOnly
+                  placeholder="—"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="item-section-new">
-          <h4>Item Selection</h4>
-
-          <div className="data-table-new">
-            <div className="data-header-new">
-              <p>ID</p>
-              <p>Item</p>
+        <section className="card">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">Item</h2>
+              <p className="card-sub">Pick the medicine, set the quantity</p>
             </div>
-            {itemForSearch.length > 0 ? (
-              itemForSearch.map((item) => (
-                <div key={item.id} className="data-row-new">
-                  <p
-                    onClick={() => selectItem(item.id, item.name)}
-                    className="clickable-text-new"
+          </div>
+          <div className="card-body">
+            <div className="field" style={{ marginBottom: 14 }}>
+              <label htmlFor="searchItem">Search item</label>
+              <input
+                className="input"
+                id="searchItem"
+                placeholder="Search item by name"
+                onChange={handleItemSelect}
+              />
+            </div>
+            <div className="pick-list">
+              {itemForSearch.length > 0 ? (
+                itemForSearch.map((row) => (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={
+                      String(pickedItem) === String(row.id)
+                        ? "pick-row is-selected"
+                        : "pick-row"
+                    }
+                    onClick={() => {
+                      setPickedItem(row.id);
+                      selectItem(row.id, row.name);
+                    }}
                   >
-                    {item.id}
-                  </p>
-                  <p>{item.name}</p>
-                </div>
-              ))
-            ) : (
-              <p>No item data available.</p>
-            )}
+                    <span className="pick-id">{row.id}</span>
+                    <span className="pick-name">{row.name}</span>
+                    <span className="pick-meta">{row.salePrice} EGP</span>
+                  </button>
+                ))
+              ) : (
+                <p className="pick-empty">No item matches that name.</p>
+              )}
+            </div>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="selectedItemId">Item ID</label>
+                <input className="input" id="selectedItemId" readOnly placeholder="—" />
+              </div>
+              <div className="field">
+                <label htmlFor="selectedItemName">Item name</label>
+                <input className="input" id="selectedItemName" readOnly placeholder="—" />
+              </div>
+              <div className="field">
+                <label htmlFor="selectedItemPrice">Price (EGP)</label>
+                <input className="input" id="selectedItemPrice" readOnly placeholder="—" />
+              </div>
+              <div className="field">
+                <label htmlFor="selectedItemCount">Quantity</label>
+                <input
+                  className="input"
+                  type="number"
+                  id="selectedItemCount"
+                  min="1"
+                  onChange={setItemPriceForInvOut}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="selectedItemTotal">Line total (EGP)</label>
+                <input className="input" id="selectedItemTotal" readOnly placeholder="—" />
+              </div>
+              <div className="field" style={{ justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={addToInv}
+                >
+                  <FontAwesomeIcon icon={faPlus} />
+                  Add item
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="item-inputs-new">
-            <input
-              className="searchItem-new"
-              id="searchItem"
-              placeholder="Search Item By Name"
-              onChange={handleItemSelect}
-            />
-            <label className="label-new">Item ID</label>
-            <input
-              type="text"
-              id="selectedItemId"
-              className="input-box-new readonly-field-new"
-              readOnly
-            />
-
-            <label className="label-new">Item Name</label>
-            <input
-              type="text"
-              id="selectedItemName"
-              className="input-box-new readonly-field-new"
-              readOnly
-            />
-
-            <label className="label-new">Item Price</label>
-            <input
-              type="text"
-              id="selectedItemPrice"
-              className="input-box-new readonly-field-new"
-              readOnly
-            />
-          </div>
-          <label className="label-new">Item Count</label>
-          <input
-            type="number"
-            id="selectedItemCount"
-            className="input-box-new"
-            onChange={setItemPriceForInvOut}
-            min="1"
-          />
-
-          <label className="label-new">Total</label>
-          <input
-            type="text"
-            id="selectedItemTotal"
-            className="input-box-new readonly-field-new"
-            readOnly
-          />
-          <button className="action-btn-new" onClick={addToInv}>
-            Add Item
-          </button>
         </section>
       </div>
 
-      <section className="invoice-section-new">
-        <h4>Invoice Summary</h4>
-
-        <div className="invoice-table-new">
-          <div className="invoice-header-new">
-            <p>ID</p>
-            <p>Item</p>
-            <p>Price</p>
-            <p>Count</p>
-            <p>Total</p>
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">Invoice summary</h2>
+            <p className="card-sub">The lines that will be saved on this invoice</p>
           </div>
-
-          {itemForCreateInvOut.length > 0 ? (
-            itemForCreateInvOut.map((item) => (
-              <div key={item.id} className="invoice-row-new">
-                <p
-                  className="clickable-text-new"
-                  onClick={() => delItemFromIn(item.id)}
-                >
-                  {item.id}
-                </p>
-                <p>{item.name}</p>
-                <p>{item.price}</p>
-                <p>{item.count}</p>
-                <p>{item.total}</p>
-              </div>
-            ))
-          ) : (
-            <p>No item data available.</p>
-          )}
+        </div>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          emptyLabel="No items added yet."
+        />
+        <div className="invoice-foot">
+          <div className="invoice-total">
+            <span>Total amount</span>
+            <strong>{money(totalAmount)} EGP</strong>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={createInvOut}>
+            Create invoice
+          </button>
         </div>
       </section>
-
-      <div className="invoice-details-new"></div>
-
-      <p className="total-display-new">Total Amount: {totalAmount}</p>
-      <button className="action-btn-new" onClick={createInvOut}>
-        Create Invoice
-      </button>
     </div>
   );
 }

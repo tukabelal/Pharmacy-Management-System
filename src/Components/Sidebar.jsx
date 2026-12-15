@@ -1,66 +1,60 @@
 import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faBoxesStacked,
+  faBuilding,
+  faChartColumn,
+  faFileInvoice,
+  faFileInvoiceDollar,
+  faPills,
+  faTruck,
+  faUsers,
+} from "@fortawesome/free-solid-svg-icons";
 import "./sidebar.css";
 
-const Sidebar = ({ setActiveSection }) => {
-  return (
-    <div className="sidebar">
-      <h2 className="pharmacy">Pharmacy</h2>
-      <button
-        className="items"
-        onClick={() => {
-          setActiveSection("items");
-        }}
-      >
-        Items
-      </button>
-      <br />
-      <button
-        className="inventory"
-        onClick={() => setActiveSection("inventory")}
-      >
-        Inventory
-      </button>
-      <br />
-      <button
-        className="companies"
-        onClick={() => setActiveSection("companies")}
-      >
-        Companies
-      </button>
-      <br />
-      <button
-        className="customers"
-        onClick={() => setActiveSection("customers")}
-      >
-        Customers
-      </button>
-      <br />
-      <button
-        className="suppliers"
-        onClick={() => setActiveSection("suppliers")}
-      >
-        Suppliers
-      </button>
-      <br />
+const links = [
+  { section: "items", label: "Items", icon: faPills },
+  { section: "inventory", label: "Inventory", icon: faBoxesStacked },
+  { section: "companies", label: "Companies", icon: faBuilding },
+  { section: "customers", label: "Customers", icon: faUsers },
+  { section: "suppliers", label: "Suppliers", icon: faTruck },
+  { section: "InvoiceIn", label: "Invoices In", icon: faFileInvoiceDollar },
+  { section: "InvoiceOut", label: "Invoices Out", icon: faFileInvoice },
+  { section: "Reports", label: "Reports", icon: faChartColumn },
+];
 
-      <button
-        className="invoiceIn"
-        onClick={() => setActiveSection("InvoiceIn")}
-      >
-        Invoices In
-      </button>
-      <br />
-      <button
-        className="invoiceOut"
-        onClick={() => setActiveSection("InvoiceOut")}
-      >
-        Invoices Out
-      </button>
-      <br />
-      <button className="reports" onClick={() => setActiveSection("Reports")}>
-        Reports
-      </button>
-    </div>
+const Sidebar = ({ activeSection, setActiveSection }) => {
+  return (
+    <nav className="sidebar" aria-label="Sections">
+      <div className="brand">
+        <div className="brand-mark">
+          <FontAwesomeIcon icon={faPills} />
+        </div>
+        <div className="brand-text">
+          <span className="brand-name">Pharmacy</span>
+          <span className="brand-sub">Tanta · Main branch</span>
+        </div>
+      </div>
+
+      <div className="nav">
+        {links.map((link) => (
+          <button
+            key={link.section}
+            type="button"
+            className={
+              activeSection === link.section ? "nav-item is-active" : "nav-item"
+            }
+            onClick={() => setActiveSection(link.section)}
+            aria-current={activeSection === link.section ? "page" : undefined}
+          >
+            <FontAwesomeIcon icon={link.icon} />
+            {link.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="nav-foot">Demo build · sample data</div>
+    </nav>
   );
 };
 
