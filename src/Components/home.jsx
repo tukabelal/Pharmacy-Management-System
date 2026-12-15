@@ -708,7 +708,7 @@ function Home() {
         {!activeSection && (
           <div>
             <h2 className="welcome">
-              Welcome to this pharmacy managment system
+              Welcome to this pharmacy management system
             </h2>
             <h4>choose what you need from the dashboard</h4>
           </div>
